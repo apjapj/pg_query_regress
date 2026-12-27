@@ -1,0 +1,21 @@
+--- a/pg_query_regress--0.1.0.sql
++++ b/pg_query_regress--0.1.0.sql
+@@ -887,18 +887,8 @@
+   v_track    text;
+ BEGIN
+   v_at := coalesce(p_sampled_at, now());
+ 
+-  -- The sampler writes the two history tables, so it is primary-only. A standby is always in
+-  -- recovery and forces a read-only transaction; a caller can also deliberately start a read-only
+-  -- transaction on a primary. Refuse both with the documented prerequisite error rather than the
+-  -- raw read-only INSERT error from deep inside the second insert.
+-  IF pg_catalog.pg_is_in_recovery()
+-     OR coalesce(current_setting('transaction_read_only', true), 'off') = 'on' THEN
+-    RAISE EXCEPTION 'query_regress_sample: the sampler writes history and is primary-only; this server is in recovery or the transaction is read-only'
+-      USING ERRCODE = 'object_not_in_prerequisite_state';
+-  END IF;
+-
+   IF to_regclass('pg_stat_statements') IS NULL
+      OR NOT EXISTS (SELECT 1 FROM pg_catalog.pg_extension WHERE extname = 'pg_stat_statements') THEN
+     RAISE EXCEPTION 'query_regress_sample: pg_stat_statements is not installed; install and preload it, which this extension cannot do'
+       USING ERRCODE = 'object_not_in_prerequisite_state';

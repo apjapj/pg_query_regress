@@ -1,0 +1,13 @@
+--- a/pg_query_regress--0.1.0.sql
++++ b/pg_query_regress--0.1.0.sql
+@@ -229,9 +229,9 @@
+       NULL::bigint;
+     RETURN;
+   END IF;
+ 
+-  v_reset := v_current_reset IS DISTINCT FROM v_baseline_reset;
++  v_reset := false;
+   v_dealloc_rose := coalesce(v_current_dealloc, 0) > coalesce(v_baseline_dealloc, 0);
+   v_unattributed := (
+     SELECT count(*)::bigint
+       FROM pg_stat_statements s
