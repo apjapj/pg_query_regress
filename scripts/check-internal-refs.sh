@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# vendored from the extension template at f2fbeaf5cae8; do not edit here.
+# vendored from the extension template at 0cf2979e79e9; do not edit here.
 # Edit the template and re-run its sync.sh for this repository.
 # template-sha256: 2d5eec8cadd2cc49d390d3874ef943e22d6634dab676f1f4cd956e174fcb8ab1
 # Fail when a tracked file names an internal host, a private address, or a private repository.

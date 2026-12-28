@@ -33,14 +33,22 @@ cost and the risk that a plan is not a fix. It never runs the command.
 preload or configure it, and says when it is absent. The basic report is complete without any
 sibling, and no sibling is required in v0.1.
 
-**Stage 4 ships the snapshot and history tables, the sampler and the family alert contract.** The
-readers compare retained snapshots. `query_regress_sample()` writes the history; the alert senders write the alert state;
+**History and alerts.** The readers compare retained snapshots. `query_regress_sample()` writes the history; the alert senders write the alert state;
 `query_regress_find()` shows one statement timeline, `query_regress_prune()` removes old snapshots and
 `query_regress_history_size()` reports the cost. `query_regress_notify()` sends `alerting` on onset
 and escalation, `query_regress_notify_resolved()` sends `cleared`, and `query_regress_alert` stores
 the current incident state. No query text is sent.
 
 The design is in [docs/design.md](docs/design.md).
+
+## Quick start
+
+```sql
+SELECT * FROM query_regress_sample();          -- take a snapshot; schedule it (cron or pg_cron)
+-- a day later, or after the next deploy:
+SELECT * FROM query_regress_text('1 day', 2);  -- statements at least twice as slow per call as before
+SELECT * FROM query_regress_command(<queryid>, true);  -- the EXPLAIN to run next; returned, never run
+```
 
 ## PostgreSQL 13 and older
 
@@ -53,8 +61,19 @@ PostgreSQL 13 and older: needs PostgreSQL 14 or later; this is 13.x
 
 ## Install
 
+`pg_stat_statements` must be preloaded first (`shared_preload_libraries = 'pg_stat_statements'`, a
+restart, then `CREATE EXTENSION pg_stat_statements`); this extension needs no preload of its own.
+
+From PGXN:
+
 ```bash
-git clone <this repository>
+pgxn install pg_query_regress
+```
+
+Or from a clone of this repository:
+
+```bash
+git clone https://github.com/apjapj/pg_query_regress
 cd pg_query_regress
 sudo make install
 ```
@@ -63,14 +82,28 @@ sudo make install
 CREATE EXTENSION pg_query_regress;
 ```
 
-The Diagnose readers, Act command, Review sampler and alert senders exist. The function and table grants are documented
-in [INSTALL.md](INSTALL.md). A small install and uninstall script pair is in `scripts/sql/`.
+The function and table grants are documented in [INSTALL.md](INSTALL.md). A small install and uninstall script pair is in `scripts/sql/`.
 
+<!-- BEGIN family section: generated from scripts/family.toml by scripts/family-section.py; edit the list, not this text -->
 ## The family
 
-This tool answers one question and installs independently. The family's alert contract and the other
-tools are in the pg_incident_watch umbrella. The product name of any commercial tool reviewed in the
-landscape pages is internal and does not appear here.
+pg_query_regress is one of a family of small, pure-SQL PostgreSQL extensions. Each one answers one question and installs on its own. Any combination can share a database. The family at the time of this release:
+
+| Extension | Question it answers |
+|---|---|
+| [pg_lock_tree](https://github.com/apjapj/pg_lock_tree) | What is stuck right now? |
+| [pg_bloat_cause](https://github.com/apjapj/pg_bloat_cause) | What is keeping dead rows from being cleaned up? |
+| [pg_limit_runway](https://github.com/apjapj/pg_limit_runway) | Which hard limit will we hit next, and when? |
+| [pg_migration_guard](https://github.com/apjapj/pg_migration_guard) | Will this change lock production? |
+| [pg_config_risk](https://github.com/apjapj/pg_config_risk) | Which setting is putting my data at risk? |
+| **pg_query_regress** (this extension) | What got slower since yesterday? |
+| [pg_index_waste](https://github.com/apjapj/pg_index_waste) | Which indexes cost more than they give? |
+| [pg_slow_cause](https://github.com/apjapj/pg_slow_cause) | What in this plan is making the query slow? |
+| [pg_wal_pressure](https://github.com/apjapj/pg_wal_pressure) | Why is WAL piling up? |
+| [pg_lag_cause](https://github.com/apjapj/pg_lag_cause) | Why is the standby behind? |
+
+The current list, the shared alert format and the reference listener are in [pg_incident_watch](https://github.com/apjapj/pg_incident_watch). That repository also has the script that installs the extensions together in one database and runs their tests.
+<!-- END family section -->
 
 ## Development
 
