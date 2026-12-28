@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# vendored from the extension template at f2fbeaf5cae8; do not edit here.
+# vendored from the extension template at 0cf2979e79e9; do not edit here.
 # Edit the template and re-run its sync.sh for this repository.
 # template-sha256: 2884d219caef09b4689b586c9c17f1ff27e94474300c1d2cc4c4ddde16ca2078
 # check-template-drift.sh: the vendored half. Every shared file must match its own header and the

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# vendored from the extension template at f2fbeaf5cae8; do not edit here.
+# vendored from the extension template at 0cf2979e79e9; do not edit here.
 # Edit the template and re-run its sync.sh for this repository.
 # template-sha256: 74623b7450c94df8ada020faf8ad46c14175bfea89433a1e8fc7ca4132447028
 # check-public-release.sh: fail when something that must never be published is in a release tree or
