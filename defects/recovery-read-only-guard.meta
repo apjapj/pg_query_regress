@@ -1,0 +1,6 @@
+id=recovery-read-only-guard
+class=release-gap
+found=2026-12-27 release-gap check
+fixed=0.1.0
+test=test/11_closeout.sql
+detail=The patch removes the primary-only and read-only prerequisite guard from query_regress_sample(); the named test must fail because the sampler no longer raises the documented 55000 primary-only error.

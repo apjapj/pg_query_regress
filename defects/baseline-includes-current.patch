@@ -1,0 +1,11 @@
+--- a/pg_query_regress--0.2.0.sql
++++ b/pg_query_regress--0.2.0.sql
+@@ -289,7 +289,7 @@
+            sum(h.wal_bytes) AS wal_bytes,
+            max(h.stats_since) AS stats_since
+       FROM @extschema@.query_regress_history h
+-     WHERE h.sampled_at = v_baseline_at
++     WHERE h.sampled_at IN (v_baseline_at, v_current_at)
+        AND h.dbid = v_dbid
+        AND h.queryid IS NOT NULL
+        AND h.queryid <> 0

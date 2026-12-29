@@ -1,0 +1,13 @@
+--- a/pg_query_regress--0.2.0.sql
++++ b/pg_query_regress--0.2.0.sql
+@@ -497,9 +497,9 @@
+                   OR (v_short AND c.b_calls IS NOT NULL AND c.c_calls IS NOT NULL))
+                   AND c.added_total_ms > 0
+             THEN row_number() OVER (
+                    ORDER BY (c.certainty = 'derived') DESC,
+-                            c.added_total_ms DESC NULLS LAST,
++                            c.added_exec_ms DESC NULLS LAST,
+                             c.queryid, c.toplevel)
+        END)::int AS rank,
+       c.dbid, c.queryid, c.toplevel, c.query,
+       v_baseline_at AS baseline_at, v_current_at AS current_at,

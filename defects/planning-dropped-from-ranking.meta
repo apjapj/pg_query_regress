@@ -1,0 +1,6 @@
+id=planning-dropped-from-ranking
+class=release-gap
+found=2026-12-27 release-gap check
+fixed=0.1.0
+test=test/14_planning_ranking.sql
+detail=The patch ranks rows by added execution time instead of added total time including planning time; the named test must fail.

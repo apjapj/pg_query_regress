@@ -1,0 +1,6 @@
+id=extension-schema-before-catalog
+class=security
+found=2026-12-28 release audit
+fixed=0.2.0
+test=test/17_search_path.sql
+detail=The patch puts the extension's schema back ahead of pg_catalog in query_regress_spill()'s search_path, as every function had it in 0.1.0; a function planted in that schema then runs when a superuser calls the reader, so the named test must fail.

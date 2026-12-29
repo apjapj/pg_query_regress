@@ -1,0 +1,11 @@
+--- a/pg_query_regress--0.2.0.sql
++++ b/pg_query_regress--0.2.0.sql
+@@ -246,7 +246,7 @@
+         WHERE s.dbid = $1$q$, v_pgss_schema)
+     INTO v_pgss USING v_dbid;
+ 
+-  v_reset := v_current_reset IS DISTINCT FROM v_baseline_reset;
++  v_reset := false;
+   v_dealloc_rose := coalesce(v_current_dealloc, 0) > coalesce(v_baseline_dealloc, 0);
+   v_unattributed := (
+     SELECT count(*)::bigint

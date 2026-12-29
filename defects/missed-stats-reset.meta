@@ -1,0 +1,6 @@
+id=missed-stats-reset
+class=release-gap
+found=2026-12-27 release-gap check
+fixed=0.1.0
+test=test/02_defects.sql
+detail=The patch ignores the stats_reset change between snapshots, so a comparison across a reset is reported instead of not established; the named test must fail.

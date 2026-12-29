@@ -1,0 +1,3 @@
+# Majors on which ci/in-container.sh runs scripts/check-defects.sh --local.
+# pg_stat_statements' planning and reset columns differ across majors, so every container major runs them.
+15 16 17 19
