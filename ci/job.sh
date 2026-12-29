@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# vendored from the extension template at 0cf2979e79e9; do not edit here.
+# vendored from the extension template at f8692d148fee; do not edit here.
 # Edit the template and re-run its sync.sh for this repository.
 # template-sha256: da299aed9d176aaf97b2d1eba2d59c799088c24715919d8890606d32e771bc72
 # ci/job.sh <postgres major> [apt major]: the Docker matrix job. Build a scratch server, copy the

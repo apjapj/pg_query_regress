@@ -1,6 +1,6 @@
 # pg_query_regress: design note
 
-**Status: approved, and released as 0.1.0. The close-out suite verifies the findings on PostgreSQL 14 to 19.0.**
+**Status: approved; 0.1.0 released, 0.2.0 adds the temporary-file ranking and the search_path fix. The close-out suite verifies the findings on PostgreSQL 14 to 19.0.**
 **The core `pg_stat_statements` columns, the reset signals and the plan-change hints were verified by the stage 2 tests on every major; the close-out audit's findings were reproduced and fixed on 2026-12-14.**
 
 ## The question
@@ -94,6 +94,35 @@ unclean.
 execution time rose while rows per call stayed flat, or that shared reads, temporary blocks or WAL per
 call rose, or that planning time now dominates. That is a hint that the plan or the data changed. It
 is never proof, because the plan text, parameter values and statistics are not in the snapshot.
+
+### Temporary-file ranking (0.2.0)
+
+A sort, hash or materialize step that no longer fits `work_mem` writes temporary files, and that is
+one of the most common reasons a statement got slower. The time ranking shows the cost but not the
+cause, so 0.2.0 adds a second ranking over the same snapshots:
+`query_regress_spill(window interval DEFAULT '1 day', factor double precision DEFAULT 2)` and
+`query_regress_spill_text(window, factor)`. No table, column or sampler changes: the history already
+stores `temp_blks_written`, so an existing 0.1.0 history is read as it is.
+
+The ranking column is **extra temporary blocks written**: the window's `temp_blks_written` minus the
+baseline blocks per call times the window's calls. More calls at an unchanged rate add nothing; a
+statement that starts spilling adds everything it wrote. Ranking by the raw blocks the window wrote
+would put the busiest steady statement first, which answers a volume question, not "what started
+spilling". The raw figure is still in each row as `added_temp_blks_written` and `added_temp_bytes`.
+
+The baseline and window rates follow the window-means rule above: blocks per call up to the baseline
+snapshot, and the window's difference of blocks over its difference of calls. Each row has a kind:
+`began spilling` (none per call at baseline, some in the window), `spills more per call` (at least
+`factor` times the baseline rate), `spill rose below the factor`, `no spill growth` or
+`no temporary files`. A statement **grew** in the first two kinds; only those get the hint
+(`work_mem`, the plan or the data changed), and the hint carries the same not-proof unknown as the
+time ranking. Ranked rows are those with extra blocks above zero, so a rise below the factor is
+ranked after the growth but does not stop the clean row.
+
+The prerequisites, snapshot choice, certainty rules, sampler exclusion and the reasons that stop a
+clean row are the same as `query_regress()`. The clean row has kind `no spill growth found`,
+certainty `measured`, and names the factor, window and counts. `temp_blks_written` counts temporary
+files only; temporary tables are local blocks and are not in this ranking.
 
 ## Detect
 

@@ -1,5 +1,5 @@
 EXTENSION = pg_query_regress
-DATA      = pg_query_regress--0.1.0.sql
+DATA      = pg_query_regress--0.1.0.sql pg_query_regress--0.1.0--0.2.0.sql pg_query_regress--0.2.0.sql
 PGFILEDESC = "pg_query_regress - what got slower since yesterday"
 
 PG_CONFIG = pg_config

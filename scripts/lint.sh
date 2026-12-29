@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# vendored from the extension template at 0cf2979e79e9; do not edit here.
+# vendored from the extension template at f8692d148fee; do not edit here.
 # Edit the template and re-run its sync.sh for this repository.
-# template-sha256: 71835143c48abc5f01cca629e4d4d755665562ef6538842f8618d49d676ca5f2
+# template-sha256: 3812285a2f8f6afd7bee06dc8e3eed637330df0ed3d323d23a96d80e3964ecdd
 # lint.sh: every database-free check for the shared extension layout.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -51,13 +51,14 @@ got_lic=$(md5sum LICENSE | cut -d' ' -f1)
 [ "$got_lic" = "$want_lic" ] && ok "LICENSE is the family licence" || bad "LICENSE md5 is $got_lic"
 
 # The family's public repository URLs are allowed (the README family section links them); every
-# other URL, host, address or local path is not. The account is split so this line is not itself a hit.
-account='apj'"apj"
-url_rule='https?://|/home/|192\.168|forgejo\.lan|wiki\.lan|([0-9]{1,3}\.){3}[0-9]{1,3}'
+# other URL, host, address or local path is not. The account is read from pgxn.toml's own URLs, so
+# this file names none. Any *.lan host name is refused, not a list of known ones.
+account=$(sed -n 's#^[a-z]* *= *"https://github\.com/\([^/"]*\)/.*#\1#p' pgxn.toml 2>/dev/null | head -1)
+url_rule='https?://|/home/|192\.168|\b[a-z0-9-]+\.lan\b|([0-9]{1,3}\.){3}[0-9]{1,3}'
 if grep -RIhE "$url_rule" \
         --exclude-dir=.git --exclude=.git --exclude=LICENSE --exclude=lint.sh \
         --exclude=secrets.yml --exclude=pgxn.toml . 2>/dev/null \
-   | sed -E "s#https://github\.com/$account/pg_[a-z0-9_]+##g" | grep -qE "$url_rule"; then
+   | sed -E "${account:+s#https://github\.com/$account/pg_[a-z0-9_]+##g}" | grep -qE "$url_rule"; then
     bad "a URL, host, address or local path is present"
 else
     ok "no URL, host, address or local path"

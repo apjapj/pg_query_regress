@@ -2,7 +2,40 @@
 
 Security reports go to security@slonik.vip.
 
-## 0.1.0 - unreleased
+## 0.2.0 - 2026-12-29
+
+A security fix for every installation of 0.1.0, and a second ranking by temporary-file growth.
+
+- **Security fix.** In 0.1.0 every function ran with the extension's schema ahead of `pg_catalog` in
+  its `search_path`. A role able to create objects in that schema (on PostgreSQL 14, any role, when
+  the extension is in `public`) could have its own functions run with the rights of whoever called
+  the extension, including a superuser. Every function now pins `search_path = pg_catalog, pg_temp`,
+  names the extension's own tables and functions with their schema, and reaches
+  `pg_stat_statements` through the schema `pg_extension` records for it. `ALTER EXTENSION
+  pg_query_regress UPDATE` replaces all functions and keeps existing grants. Until updated, keep
+  untrusted roles from creating objects in the extension's schema. New test
+  `test/17_search_path.sql` and recorded defect `extension-schema-before-catalog`.
+- The readers now read `pg_stat_statements` once per call instead of three times.
+- Temporary-file ranking: `query_regress_spill(window, factor)` ranks statements by the temporary
+  blocks they wrote beyond their baseline rate (`temp_blks_written` in the window minus the baseline
+  blocks per call times the window's calls), so a statement that began spilling to disk ranks above
+  one that only ran more often. Each row gives the kind (`began spilling`, `spills more per call` at
+  `factor` times the baseline rate, `spill rose below the factor`, `no spill growth`,
+  `no temporary files`), the baseline and window blocks per call, added blocks and bytes, and a
+  `work_mem` hint marked as not proof. `query_regress_spill_text(window, factor)` renders it. Same
+  snapshots, prerequisites, certainty rules and clean-row conditions as `query_regress()`; the clean
+  row reads `no temporary-file growth found`. Both functions are revoked from `PUBLIC`.
+- No table, column or sampler change: an existing 0.1.0 history is read as it is.
+  `ALTER EXTENSION pg_query_regress UPDATE` adds the two functions.
+- Upgrade check: `scripts/check-upgrade.sh` proves 0.1.0 + `ALTER EXTENSION UPDATE` and a fresh 0.2.0
+  have identical members, definitions, ACLs and comments.
+- `query_regress_spill_text()` names the queryid and the start of the query on each not-established
+  statement line, so different statements no longer print identical lines.
+- INSTALL and README: how to upgrade from 0.1.0 (`ALTER EXTENSION ... UPDATE` and the two `GRANT
+  EXECUTE` lines for an existing monitoring role), and a note on the readers' cost.
+- New recorded defect `spill-ranked-by-volume`; the existing defects now patch the 0.2.0 script.
+
+## 0.1.0 - 2026-12-27
 
 The first public release.
 

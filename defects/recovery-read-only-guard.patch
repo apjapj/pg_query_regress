@@ -1,7 +1,6 @@
---- a/pg_query_regress--0.1.0.sql
-+++ b/pg_query_regress--0.1.0.sql
-@@ -887,18 +887,8 @@
-   v_track    text;
+--- a/pg_query_regress--0.2.0.sql
++++ b/pg_query_regress--0.2.0.sql
+@@ -911,16 +911,6 @@
  BEGIN
    v_at := coalesce(p_sampled_at, now());
  
@@ -15,7 +14,6 @@
 -      USING ERRCODE = 'object_not_in_prerequisite_state';
 -  END IF;
 -
-   IF to_regclass('pg_stat_statements') IS NULL
-      OR NOT EXISTS (SELECT 1 FROM pg_catalog.pg_extension WHERE extname = 'pg_stat_statements') THEN
+   IF v_pgss_schema IS NULL THEN
      RAISE EXCEPTION 'query_regress_sample: pg_stat_statements is not installed; install and preload it, which this extension cannot do'
        USING ERRCODE = 'object_not_in_prerequisite_state';

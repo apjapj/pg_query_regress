@@ -28,7 +28,6 @@ leave_out = [
   "ci/replication.sh",
   "ci/replication-job.sh",
   "ci/standby-probe.sql",
-  "scripts/topology-ci.py",
   "scripts/check-release-tag.sh",
   "docs/release-checklist.md",
 ]

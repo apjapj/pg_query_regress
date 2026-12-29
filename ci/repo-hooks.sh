@@ -6,7 +6,17 @@ phase=${1:?usage: repo-hooks.sh setup|checks}
 mode=${PGREG_MODE:-runner}
 cc=${PGREG_CONTAINER:-}
 case "$phase" in
-setup) : ;;   # the shared runner already preloads pg_stat_statements
+setup)
+    # The shared runner already preloads pg_stat_statements. ci/job.sh copies only the default
+    # version's script into its container; the upgrade check also needs every older script and the
+    # update scripts, so copy them all (the runner and in-container modes get them from make install).
+    if [ "$mode" = host ]; then
+        sharedir=$(docker exec "$cc" pg_config --sharedir)
+        for f in pg_query_regress--*.sql; do
+            docker cp "$f" "$cc:$sharedir/extension/$f" >/dev/null || exit 1
+        done
+    fi
+    ;;
 checks)
     # The benchmark needs pg_stat_statements preloaded. Run it before the not-preloaded check below,
     # which deliberately removes that preload on the host-mode container.
@@ -55,7 +65,7 @@ checks)
     # The template's release-tag hard stop is a release-time check, not a branch or pull request
     # prerequisite: its modes need a real vX.Y.Z tag. Run --verify only when this run is the push
     # of a v* tag. --no-ci is used here because this is the tag's own CI run (the run supplies the
-    # CI result); the release ritual and a tag workflow run the full check with the Forgejo token.
+    # CI result); the release ritual and a tag workflow run the full check with the forge token.
     case "${GITHUB_REF:-}" in
         refs/tags/v*)
             tag=${GITHUB_REF#refs/tags/}

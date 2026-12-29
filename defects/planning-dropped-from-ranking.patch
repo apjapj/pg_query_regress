@@ -1,5 +1,5 @@
---- a/pg_query_regress--0.1.0.sql
-+++ b/pg_query_regress--0.1.0.sql
+--- a/pg_query_regress--0.2.0.sql
++++ b/pg_query_regress--0.2.0.sql
 @@ -497,9 +497,9 @@
                    OR (v_short AND c.b_calls IS NOT NULL AND c.c_calls IS NOT NULL))
                    AND c.added_total_ms > 0
