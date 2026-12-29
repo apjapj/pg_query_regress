@@ -40,7 +40,7 @@ check_absent() {
     local ext funcs rels
     ext=$(count "SELECT count(*) FROM pg_extension WHERE extname='$EXT'")
     funcs=$(count "SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
-                    WHERE n.nspname='$schema' AND p.proname IN ('query_regress','query_regress_text','query_regress_command','query_regress_command_row','query_regress_sample','query_regress_find','query_regress_prune','query_regress_history_size','query_regress_notify','query_regress_notify_resolved')")
+                    WHERE n.nspname='$schema' AND p.proname IN ('query_regress','query_regress_text','query_regress_spill','query_regress_spill_text','query_regress_command','query_regress_command_row','query_regress_sample','query_regress_find','query_regress_prune','query_regress_history_size','query_regress_notify','query_regress_notify_resolved')")
     rels=$(count "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
                    WHERE n.nspname='$schema' AND c.relname LIKE 'query_regress%'")
     [ "$ext" = 0 ] || { echo "check-uninstall: $label left an extension row" >&2; exit 1; }
@@ -52,7 +52,8 @@ check_absent "DROP EXTENSION"
 
 "$PSQL" -X -q -v ON_ERROR_STOP=1 -d "$db" -f scripts/sql/install.sql
 script_version=$(count "SELECT extversion FROM pg_extension WHERE extname='$EXT'")
-[ "$script_version" = "0.1.0" ] || { echo "check-uninstall: install.sql created $script_version" >&2; exit 1; }
+want=$(count "SELECT default_version FROM pg_available_extensions WHERE name='$EXT'")
+[ "$script_version" = "$want" ] || { echo "check-uninstall: install.sql created $script_version" >&2; exit 1; }
 echo "install.sql created $script_version"
 "$PSQL" -X -q -v ON_ERROR_STOP=1 -d "$db" -f scripts/sql/uninstall.sql
 check_absent "the install/uninstall script pair"

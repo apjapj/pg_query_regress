@@ -4,7 +4,8 @@
 
 | Version | Supported | Why |
 |---|---|---|
-| 0.1.0 | **yes** | the current tree; completion was decided on 2026-12-14 and the tree is ready for a tag decision, but no tag has been cut |
+| 0.2.0 | **yes** | the current release |
+| 0.1.0 | no | affected by the search_path issue (functions put the extension schema ahead of `pg_catalog`); fixed in 0.2.0. Update with `ALTER EXTENSION pg_query_regress UPDATE` |
 
 Fixes are made on `main` and released as a new version. Released tags are not edited.
 
@@ -17,8 +18,7 @@ address does not depend on anything about this repository.
 
 **By GitHub:** the **Report a vulnerability** button, on this repository's Security tab, under
 Advisories. A report there is a private advisory that only you and the maintainers can see, and you
-are credited on it. GitHub offers this on public repositories only, so it appears here once this
-repository is public; the e-mail above is the channel that works either way.
+are credited on it.
 
 Either way, please include the pg_query_regress version (`SELECT extversion FROM pg_extension WHERE
 extname = 'pg_query_regress'`), the PostgreSQL major version, the roles the statements ran as and its

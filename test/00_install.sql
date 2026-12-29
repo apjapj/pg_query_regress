@@ -1,4 +1,4 @@
--- vendored from the extension template at 0cf2979e79e9; do not edit here.
+-- vendored from the extension template at f8692d148fee; do not edit here.
 -- Edit the template and re-run its sync.sh for this repository.
 -- template-sha256: e83f68e0d4a170e602ee6d97711e6d6910faae3ed2a93632fdf4b0fc40b9458d
 -- 00_install.sql: the extension installs, reports a version, and keeps its objects out of PUBLIC's

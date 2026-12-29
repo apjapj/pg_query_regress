@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# vendored from the extension template at 0cf2979e79e9; do not edit here.
+# vendored from the extension template at f8692d148fee; do not edit here.
 # Edit the template and re-run its sync.sh for this repository.
 # template-sha256: c255d71b6a8778a00d79499f0dc67048a47c9aa7088f3508f098f9e91be4cc4d
 # ci/upgrade-job.sh: run pg_upgrade --check from PG_FROM to PG_TO.

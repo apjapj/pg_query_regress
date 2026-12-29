@@ -28,6 +28,31 @@ CREATE EXTENSION pg_query_regress;
 
 The extension files must be on the server. Managed services that do not allow this are not promised.
 
+## Upgrading from 0.1.0
+
+Install the new files (`pgxn install pg_query_regress` or `sudo make install` from the new
+release), then in each database that has the extension:
+
+```sql
+ALTER EXTENSION pg_query_regress UPDATE;   -- 0.1.0 to 0.2.0; no restart
+```
+
+The update is a security fix as well as a feature: it replaces every function with one that pins
+`search_path = pg_catalog, pg_temp` (see the 0.2.0 changelog), and adds `query_regress_spill()` and
+`query_regress_spill_text()`. It changes no table or column, keeps every existing grant and keeps
+the history, so the new ranking works over snapshots taken by 0.1.0.
+
+Until you can update, on PostgreSQL 14 keep untrusted roles from creating objects in the schema the
+extension is installed in (for `public`: `REVOKE CREATE ON SCHEMA public FROM PUBLIC;`). The two new functions are revoked from `PUBLIC`, so a
+monitoring role set up for 0.1.0 needs them granted (replace `qr_monitor` with your role):
+
+```sql
+GRANT EXECUTE ON FUNCTION query_regress_spill(interval, double precision) TO qr_monitor;
+GRANT EXECUTE ON FUNCTION query_regress_spill_text(interval, double precision) TO qr_monitor;
+```
+
+Until then that role gets `permission denied` from the new functions and keeps everything else.
+
 ## Alternative script pair
 
 After `make install`, the same extension can be created or removed with:
@@ -49,6 +74,7 @@ The Diagnose readers, the Act command, the sampler and the alert functions exist
 | `CREATE EXTENSION` | superuser | installs the extension files | refused |
 | `pg_read_all_stats` | monitoring role, optional | see other roles' queryid and query text | other roles' queryid and text are hidden; their statements are not established |
 | `query_regress(window, factor)`, `query_regress_text(window, factor)` | `EXECUTE` to the monitoring role | the ranked report and its text | refused |
+| `query_regress_spill(window, factor)`, `query_regress_spill_text(window, factor)` | `EXECUTE` to the monitoring role | the temporary-file ranking and its text (0.2.0) | refused |
 | `query_regress_snapshot`, `query_regress_history` | no grant to `PUBLIC`; explicit `REVOKE ALL ... FROM PUBLIC` | only the named sampler, prune, monitoring and alerter roles read or write the history | any role could read the workload history or insert false samples |
 | `query_regress_sample(timestamptz)` | `EXECUTE` to the sampler | writes the one snapshot | refused |
 | `query_regress_snapshot`, `query_regress_history` | `SELECT, INSERT` to the sampler | the sampler reads and writes its history | refused, with a hint naming the tables |
@@ -62,11 +88,19 @@ The Diagnose readers, the Act command, the sampler and the alert functions exist
 | `query_regress_alert` | no grant to `PUBLIC`; `SELECT, INSERT, UPDATE, DELETE` to the alerter | the senders read, write and forget the incident state | refused |
 | `query_regress_notify`, `query_regress_notify_resolved` | `EXECUTE` to the alerter | sends the family payloads | refused |
 
+**Cost.** The readers run only when called. Each call reads two snapshots from the history and
+reads `pg_stat_statements` once, which loads its query-text file. That is fine for
+an operator query or a scheduled check every few minutes; it is not meant for sub-minute polling on
+a server with a large `pg_stat_statements.max`.
+
 No extension-owned table or function may be readable or writable by `PUBLIC`. The grant test
 asserts that default in the installed catalogs, including the two history tables and the alert state
 table, and adds a role with no grant, which must be refused.
 
-Everything runs with the caller's rights and nothing is `SECURITY DEFINER`. The report and command
+Everything runs with the caller's rights and nothing is `SECURITY DEFINER`. Every function pins
+`search_path = pg_catalog, pg_temp`, names the extension's own objects with their schema and reaches
+`pg_stat_statements` through the schema it is installed in, so objects that other roles create in
+the extension's schema are never called. The report and command
 functions write nothing. The sampler writes history and the alert senders write the alert state; the
 sampler is primary-only and refuses a standby or a read-only transaction with
 `object_not_in_prerequisite_state`.
