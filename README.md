@@ -2,6 +2,8 @@
 
 **What got slower since yesterday?**
 
+![Terminal output of pg_query_regress on PostgreSQL 18: after an index was dropped, one query became 758 times slower per call and is ranked first by the time it added, with a hint that the plan or data changed.](https://github.com/apjapj/pg_incident_watch/raw/main/images/pg_query_regress.png)
+
 Part of the pg_incident_watch family. Pure SQL, PostgreSQL 14 and later, no restart, no
 `shared_preload_libraries` for this extension. Status: **0.2.0** (0.1.0 was the first public release).
 
