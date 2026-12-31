@@ -1,7 +1,7 @@
 # defects: re-injecting the bugs the tests already caught
 
 Each pair here is one defect: `<id>.patch` reverses one fixed promise against
-the default version's script (`pg_query_regress--0.2.0.sql`), and `<id>.meta` names the test that must fail while the patch is
+the default version's script (`pg_query_regress--0.3.0.sql`), and `<id>.meta` names the test that must fail while the patch is
 applied. `scripts/check-defects.sh --local` runs the named test on the pristine tree (the control,
 which must pass) and on the patched tree (which must fail), then reports how many recorded defects
 are still caught.
@@ -21,5 +21,6 @@ the newest major in the container matrix; a host-side run can point libpq at any
 | `baseline-includes-current` | 2026-12-27 release-gap check | `test/01_query_regress.sql` |
 | `missed-stats-reset` | 2026-12-27 release-gap check | `test/02_defects.sql` |
 | `planning-dropped-from-ranking` | 2026-12-27 release-gap check | `test/14_planning_ranking.sql` |
+| `no-calls-labelled` | family test run, 2026-12-31 | `test/18_no_calls_and_marks.sql` |
 | `spill-ranked-by-volume` | 2026-12-28 temporary-file ranking | `test/15_spill_ranking.sql` |
 | `extension-schema-before-catalog` | 2026-12-28 release audit | `test/17_search_path.sql` |

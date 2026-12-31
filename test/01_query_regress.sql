@@ -197,7 +197,7 @@ SELECT is(
 
 
 -- Moved from 00_install.sql at template adoption on 2026-10-26: the stage-specific object list.
-SELECT is((SELECT extversion FROM pg_extension WHERE extname = 'pg_query_regress'), '0.2.0', 'the extension reports version 0.2.0');
+SELECT is((SELECT extversion FROM pg_extension WHERE extname = 'pg_query_regress'), '0.3.0', 'the extension reports version 0.3.0');
 SELECT ok(to_regprocedure('public.query_regress(interval, double precision)') IS NOT NULL
           AND to_regprocedure('public.query_regress_text(interval, double precision)') IS NOT NULL, 'the Diagnose readers exist');
 SELECT ok(to_regprocedure('public.query_regress_command(bigint, boolean)') IS NOT NULL

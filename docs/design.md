@@ -1,6 +1,6 @@
 # pg_query_regress: design note
 
-**Status: approved; 0.1.0 released, 0.2.0 adds the temporary-file ranking and the search_path fix. The close-out suite verifies the findings on PostgreSQL 14 to 19.0.**
+**Status: approved; 0.1.0 released, 0.2.0 adds the temporary-file ranking and the search_path fix; 0.3.0 (2026-12-31) drops the label on statements with no new calls and adds deploy marks. The close-out suite verifies the findings on PostgreSQL 14 to 19.0.**
 **The core `pg_stat_statements` columns, the reset signals and the plan-change hints were verified by the stage 2 tests on every major; the close-out audit's findings were reproduced and fixed on 2026-12-14.**
 
 ## The question
@@ -45,7 +45,7 @@ Each row carries:
 - added calls, rows, shared blocks, temporary blocks and WAL;
 - the baseline mean execution time (the history up to the baseline snapshot), the current window
   mean execution time, and their per-call ratio;
-- a **kind**: `slower per call`, `more calls`, `more rows`, `more planning`, `more I/O`, `mixed`, or `no regression`;
+- a **kind**: `slower per call`, `more calls`, `more rows`, `more planning`, `more I/O`, `mixed`, or `no regression`; empty when the statement had no calls in the window (0.3.0);
 - a **certainty**: `measured`, `derived` or `not established`;
 - a plan-change **hint** and the unknowns that stop it being a finding.
 

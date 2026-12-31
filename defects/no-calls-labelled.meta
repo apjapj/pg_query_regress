@@ -1,0 +1,6 @@
+id=no-calls-labelled
+class=diagnose
+found=family test run, 2026-12-31
+fixed=0.3.0
+test=test/18_no_calls_and_marks.sql
+detail=A statement with no calls between the snapshots (a one-off GRANT) was labelled kind mixed with the hint "planning time now dominates", because the planning test compared 0 with half of 0.

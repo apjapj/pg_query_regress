@@ -1,5 +1,5 @@
 # pg_query_regress extension
 comment = 'What got slower since yesterday?'
-default_version = '0.2.0'
+default_version = '0.3.0'
 relocatable = false
 trusted = false

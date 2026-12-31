@@ -2,6 +2,29 @@
 
 Security reports go to security@slonik.vip.
 
+## 0.3.0 - 2026-12-31
+
+A fix for a misleading label, deploy marks, and a release-tag CI fix.
+
+- **Fix: no label on statements that did not run.** A statement with no calls between the two
+  snapshots, such as a one-off `GRANT`, came back as kind `mixed` with the hint "planning time now
+  dominates", because the planning test compared 0 with half of 0. Such a row now has no kind and no
+  hint, and the planning hint needs added time above zero. These rows were never ranked, so no ranking
+  changes. New test `test/18_no_calls_and_marks.sql`.
+- **Compare before and after a deploy.** `query_regress_mark(label)` takes a snapshot now and records
+  it under the label; `query_regress_since(label, factor)` and `query_regress_since_text()` compare the
+  latest snapshot with it (the latest mark when no label is given). `query_regress_marks()` lists the
+  marks; `query_regress_unmark(label)` drops one. A mark holds no snapshot back from pruning, and
+  `query_regress_since()` says when its snapshot is gone. New table `query_regress_mark` (label, time,
+  snapshot time; no host, path or user). `query_regress_since()` runs `query_regress()` with the
+  mark's snapshot as the baseline, so it needs `EXECUTE` on both and `SELECT` on
+  `query_regress_mark` (INSTALL.md lists the grants for every new function); existing grants are
+  unchanged.
+- **CI:** the release-tag check in `ci/repo-hooks.sh` failed on every `v*` tag run, because the tag
+  run checks out one commit without `main` or the earlier tags (and on the 14 and 18 runners runs as
+  another user than the checkout's owner). It now verifies the tag in a private scratch clone that
+  fetches `main` and the release tags; the checkout is not written.
+
 ## 0.2.0 - 2026-12-29
 
 A security fix for every installation of 0.1.0, and a second ranking by temporary-file growth.

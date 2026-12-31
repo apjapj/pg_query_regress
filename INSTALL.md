@@ -75,6 +75,11 @@ The Diagnose readers, the Act command, the sampler and the alert functions exist
 | `pg_read_all_stats` | monitoring role, optional | see other roles' queryid and query text | other roles' queryid and text are hidden; their statements are not established |
 | `query_regress(window, factor)`, `query_regress_text(window, factor)` | `EXECUTE` to the monitoring role | the ranked report and its text | refused |
 | `query_regress_spill(window, factor)`, `query_regress_spill_text(window, factor)` | `EXECUTE` to the monitoring role | the temporary-file ranking and its text (0.2.0) | refused |
+| `query_regress_since(label, factor)`, `query_regress_since_text(label, factor)` | `EXECUTE` on both and on `query_regress(interval, double precision)`, plus `SELECT` on `query_regress_mark` and the monitoring role's history `SELECT` | what got slower since a deploy mark (0.3.0) | refused |
+| `query_regress_marks()` | `EXECUTE` and `SELECT` on `query_regress_mark` and `query_regress_snapshot` | the marks and the samples since each (0.3.0) | refused |
+| `query_regress_mark(label)` | `EXECUTE`, the sampler's grants, and `SELECT, INSERT` on `query_regress_mark`, to the role that runs deploys | sets a mark with a sample (0.3.0) | refused |
+| `query_regress_unmark(label)` | `EXECUTE` and `SELECT, DELETE` on `query_regress_mark` | drops a mark (0.3.0) | refused |
+| `query_regress_mark` | no grant to `PUBLIC`; explicit `REVOKE ALL ... FROM PUBLIC` | labels and times only; no host, path or user | refused |
 | `query_regress_snapshot`, `query_regress_history` | no grant to `PUBLIC`; explicit `REVOKE ALL ... FROM PUBLIC` | only the named sampler, prune, monitoring and alerter roles read or write the history | any role could read the workload history or insert false samples |
 | `query_regress_sample(timestamptz)` | `EXECUTE` to the sampler | writes the one snapshot | refused |
 | `query_regress_snapshot`, `query_regress_history` | `SELECT, INSERT` to the sampler | the sampler reads and writes its history | refused, with a hint naming the tables |
