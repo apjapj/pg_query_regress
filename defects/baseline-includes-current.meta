@@ -1,0 +1,6 @@
+id=baseline-includes-current
+class=release-gap
+found=2026-12-27 release-gap check
+fixed=0.1.0
+test=test/01_query_regress.sql
+detail=The patch makes the baseline CTE sum the baseline and current snapshots, so the baseline mean and per-call ratio are wrong; the named test must fail.

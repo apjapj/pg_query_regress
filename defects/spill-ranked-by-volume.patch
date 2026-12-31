@@ -1,0 +1,16 @@
+--- a/pg_query_regress--0.3.0.sql
++++ b/pg_query_regress--0.3.0.sql
+@@ -1608,10 +1608,10 @@
+     SELECT
+       (CASE WHEN (c.certainty = 'derived'
+                   OR (v_short AND c.b_calls IS NOT NULL AND c.c_calls IS NOT NULL))
+-                  AND c.extra_temp_w > 0
++                  AND c.added_temp_w > 0
+             THEN row_number() OVER (
+-                   ORDER BY ((c.certainty = 'derived') AND c.extra_temp_w > 0) DESC,
+-                            c.extra_temp_w DESC NULLS LAST,
++                   ORDER BY ((c.certainty = 'derived') AND c.added_temp_w > 0) DESC,
++                            c.added_temp_w DESC NULLS LAST,
+                             c.queryid, c.toplevel)
+        END)::int AS rank,
+       c.dbid, c.queryid, c.toplevel, c.query,

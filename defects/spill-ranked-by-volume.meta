@@ -1,0 +1,6 @@
+id=spill-ranked-by-volume
+class=feature-gap
+found=2026-12-28 temporary-file ranking
+fixed=0.2.0
+test=test/15_spill_ranking.sql
+detail=The patch ranks query_regress_spill() rows by all temporary blocks the window wrote instead of the blocks beyond the baseline rate, so a statement that only ran more often outranks one that began spilling; the named test must fail.

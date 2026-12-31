@@ -1,0 +1,24 @@
+--- a/pg_query_regress--0.3.0.sql
++++ b/pg_query_regress--0.3.0.sql
+@@ -424,8 +424,6 @@ BEGIN
+     SELECT c.*,
+            CASE
+              WHEN c.b_calls IS NULL OR c.c_calls IS NULL THEN NULL
+-             -- 0.3.0: no calls in the window means nothing ran; there is nothing to label.
+-             WHEN c.c_calls = c.b_calls THEN NULL
+              WHEN c.regressed THEN 'slower per call'
+              WHEN c.b_calls > 0
+                   AND (c.c_calls - c.b_calls)::double precision >= 1.2 * c.b_calls
+@@ -442,11 +440,9 @@ BEGIN
+            END AS kind,
+            CASE
+              WHEN c.b_calls IS NULL OR c.c_calls IS NULL THEN NULL
+-             WHEN c.c_calls = c.b_calls THEN NULL
+              WHEN c.regressed AND (c.rows_ratio IS NULL OR c.rows_ratio <= 1.2)
+                THEN 'mean execution time rose while rows per call stayed flat; the plan or data may have changed'
+-             WHEN c.added_total_ms > 0
+-                  AND (c.c_plan_ms - c.b_plan_ms) >= 0.5 * c.added_total_ms
++             WHEN (c.c_plan_ms - c.b_plan_ms) >= 0.5 * c.added_total_ms
+                THEN 'planning time now dominates; the plan or settings may have changed'
+              WHEN c.io_ratio >= 1.2
+                THEN 'shared reads, temporary blocks or WAL per call rose; the plan or data may have changed'
