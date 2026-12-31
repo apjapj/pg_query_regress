@@ -4,7 +4,8 @@
 
 | Version | Supported | Why |
 |---|---|---|
-| 0.2.0 | **yes** | the current release |
+| 0.3.0 | **yes** | the current release |
+| 0.2.0 | no | labels statements with no new calls as planning-dominated (fixed in 0.3.0). Update with `ALTER EXTENSION pg_query_regress UPDATE` |
 | 0.1.0 | no | affected by the search_path issue (functions put the extension schema ahead of `pg_catalog`); fixed in 0.2.0. Update with `ALTER EXTENSION pg_query_regress UPDATE` |
 
 Fixes are made on `main` and released as a new version. Released tags are not edited.

@@ -1,5 +1,5 @@
---- a/pg_query_regress--0.2.0.sql
-+++ b/pg_query_regress--0.2.0.sql
+--- a/pg_query_regress--0.3.0.sql
++++ b/pg_query_regress--0.3.0.sql
 @@ -289,7 +289,7 @@
             sum(h.wal_bytes) AS wal_bytes,
             max(h.stats_since) AS stats_since

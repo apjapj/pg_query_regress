@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# vendored from the extension template at f8692d148fee; do not edit here.
+# vendored from the extension template at aef055d86ed9; do not edit here.
 # Edit the template and re-run its sync.sh for this repository.
-# template-sha256: fffba284fa550657fb569c155658199b0c26fd6f0ce21a110e2b7bfd909b1013
+# template-sha256: bc67bae1f706ae00912f292f8b14deff9b82f4a15b71804401c757736b411e2d
 # ci/in-container.sh: run the matrix inside a pg-test container, with no Docker and no image pull.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -79,6 +79,14 @@ if ls defects/*.patch >/dev/null 2>&1; then
     fi
 fi
 if [ -f ci/repo-hooks.sh ]; then PGREG_MODE=container PGREG_EXT=pg_query_regress ./ci/repo-hooks.sh checks || fail=1; fi
+
+# Planted binding: plant operators and functions in the install schema, install and update, and fail
+# if anything the extension created depends on a plant (ci/check-planted-binding.sh). It takes
+# seconds (pg_lock_tree install and update: 5 s on PG 19), so it runs on every major; PLANT_MAJORS
+# narrows it.
+for m in ${PLANT_MAJORS:-$major}; do
+    if [ "$m" = "$major" ] && [ -x ci/check-planted-binding.sh ]; then ./ci/check-planted-binding.sh || fail=1; fi
+done
 
 psql -X -v ON_ERROR_STOP=1 -c "DROP EXTENSION pg_query_regress" >/dev/null
 left=$(psql -X -tAc "SELECT count(*) FROM pg_extension WHERE extname = 'pg_query_regress'")

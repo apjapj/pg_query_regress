@@ -1,5 +1,5 @@
---- a/pg_query_regress--0.2.0.sql
-+++ b/pg_query_regress--0.2.0.sql
+--- a/pg_query_regress--0.3.0.sql
++++ b/pg_query_regress--0.3.0.sql
 @@ -911,16 +911,6 @@
  BEGIN
    v_at := coalesce(p_sampled_at, now());

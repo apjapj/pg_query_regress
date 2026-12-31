@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# vendored from the extension template at f8692d148fee; do not edit here.
+# vendored from the extension template at aef055d86ed9; do not edit here.
 # Edit the template and re-run its sync.sh for this repository.
 # template-sha256: 3812285a2f8f6afd7bee06dc8e3eed637330df0ed3d323d23a96d80e3964ecdd
 # lint.sh: every database-free check for the shared extension layout.

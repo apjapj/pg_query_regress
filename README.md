@@ -5,7 +5,7 @@
 ![Terminal output of pg_query_regress on PostgreSQL 18: after an index was dropped, one query became 758 times slower per call and is ranked first by the time it added, with a hint that the plan or data changed.](https://github.com/apjapj/pg_incident_watch/raw/main/images/pg_query_regress.png)
 
 Part of the pg_incident_watch family. Pure SQL, PostgreSQL 14 and later, no restart, no
-`shared_preload_libraries` for this extension. Status: **0.2.0** (0.1.0 was the first public release).
+`shared_preload_libraries` for this extension. Status: **0.3.0** is the current release.
 
 ## What it does
 
@@ -40,6 +40,16 @@ bytes written. `query_regress_spill_text(window, factor)` renders the ranked row
 snapshots and gives the same `not established` reasons and one clean row, `no temporary-file growth
 found`, when nothing grew.
 
+**Since a deploy (0.3.0).** `query_regress_mark('<release>')` takes a snapshot at once and records
+it under that label. `query_regress_since('<release>', factor)` and `query_regress_since_text()`
+then compare the latest snapshot with it, so "what got slower since this release" needs no window
+worked out by hand; with no label they use the latest mark. `query_regress_marks()` lists the marks
+and the samples taken since each; `query_regress_unmark('<release>')` drops one. A mark holds no
+snapshot back from `query_regress_prune()`, so keep the marks you still need inside the prune
+interval; once its snapshot is pruned, `query_regress_since()` says so. A monitoring role needs
+`EXECUTE` on `query_regress_since()` (or `_text`) and on `query_regress()`, which it calls, and
+`SELECT` on `query_regress_mark`; the full list is in [INSTALL.md](INSTALL.md).
+
 `pg_stat_statements` is the data source. It needs its own preload; this extension does not install,
 preload or configure it, and says when it is absent. The basic report is complete without any
 sibling, and no sibling is required in v0.1.
@@ -60,7 +70,19 @@ SELECT * FROM query_regress_sample();          -- take a snapshot; schedule it (
 SELECT * FROM query_regress_text('1 day', 2);  -- statements at least twice as slow per call as before
 SELECT * FROM query_regress_spill_text('1 day', 2);  -- statements that began spilling to disk, or spill twice as much
 SELECT * FROM query_regress_command(<queryid>, true);  -- the EXPLAIN to run next; returned, never run
+
+SELECT * FROM query_regress_mark('release 2026-12-31');  -- just before a deploy
+-- after the deploy, once the scheduled sampler has run again:
+SELECT * FROM query_regress_since_text('release 2026-12-31');  -- what got slower since that release
 ```
+
+**Next: what changed in the plan.** The printed `EXPLAIN` has no `ANALYZE`, because running the
+statement is your decision. Where running it is safe, add `ANALYZE, BUFFERS` and pass the JSON to
+[pg_slow_cause](https://github.com/apjapj/pg_slow_cause) 0.2.0 or later:
+`slow_cause_save(plan, source => 'explain')` keeps it under its query id (a `VERBOSE` plan carries
+it), and `slow_cause_compare(<older plan_id>, <newer plan_id>)` shows which plan nodes appeared,
+disappeared or slowed down between an older saved plan of the same statement and this one, with the
+causes found on each side. pg_slow_cause is optional; this report is complete without it.
 
 ## PostgreSQL 13 and older
 
@@ -118,6 +140,10 @@ pg_query_regress is one of a family of small, pure-SQL PostgreSQL extensions. Ea
 | [pg_slow_cause](https://github.com/apjapj/pg_slow_cause) | What in this plan is making the query slow? |
 | [pg_wal_pressure](https://github.com/apjapj/pg_wal_pressure) | Why is WAL piling up? |
 | [pg_lag_cause](https://github.com/apjapj/pg_lag_cause) | Why is the standby behind? |
+| [pg_upgrade_ready](https://github.com/apjapj/pg_upgrade_ready) | What will break when I upgrade? |
+| [pg_privilege_drift](https://github.com/apjapj/pg_privilege_drift) | Who can do more than they should? |
+| [pg_connection_cause](https://github.com/apjapj/pg_connection_cause) | Who is using all the connections? |
+| [pg_corruption_scope](https://github.com/apjapj/pg_corruption_scope) | What is damaged, and how far does it go? |
 
 The current list, the shared alert format and the reference listener are in [pg_incident_watch](https://github.com/apjapj/pg_incident_watch). That repository also has the script that installs the extensions together in one database and runs their tests.
 <!-- END family section -->

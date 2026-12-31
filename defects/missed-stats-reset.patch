@@ -1,5 +1,5 @@
---- a/pg_query_regress--0.2.0.sql
-+++ b/pg_query_regress--0.2.0.sql
+--- a/pg_query_regress--0.3.0.sql
++++ b/pg_query_regress--0.3.0.sql
 @@ -246,7 +246,7 @@
          WHERE s.dbid = $1$q$, v_pgss_schema)
      INTO v_pgss USING v_dbid;

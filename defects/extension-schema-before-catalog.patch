@@ -1,5 +1,5 @@
---- a/pg_query_regress--0.2.0.sql
-+++ b/pg_query_regress--0.2.0.sql
+--- a/pg_query_regress--0.3.0.sql
++++ b/pg_query_regress--0.3.0.sql
 @@ -1345,7 +1345,7 @@
  )
  LANGUAGE plpgsql
